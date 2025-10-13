@@ -385,3 +385,214 @@ public class Main {
     }
 }
 ```
+
+Of course. Focusing on just the Singleton pattern with targeted questions is a great way to ensure students master its intricacies.
+
+Here are a variety of exam-style questions specifically for the Singleton Design Pattern, ranging from theory and definitions to code analysis and implementation.
+
+---
+---
+
+### **Exam-Style Practice Questions: The Singleton Pattern**
+
+### **Section A: Short Answer & Theory Questions (2-3 Marks Each)**
+
+**Q1: What is the primary intent of the Singleton Design Pattern?**
+
+**Answer:**
+The primary intent of the Singleton Design Pattern is to **ensure that a class has only one instance** and to provide a **single, global point of access** to that instance.
+
+---
+
+**Q2: List the three essential components needed to correctly implement the Singleton pattern in Java.**
+
+**Answer:**
+1.  A **`private static` field** to hold the single instance of the class.
+2.  A **`private` constructor** to prevent external instantiation with the `new` keyword.
+3.  A **`public static` method** (commonly named `getInstance()`) that returns the single instance, creating it if it doesn't already exist.
+
+---
+
+**Q3: Give two real-world scenarios where using the Singleton pattern would be appropriate.**
+
+**Answer:**
+1.  **Configuration Manager:** An application needs a single object to manage and provide access to all its configuration settings (e.g., database URL, API keys, theme settings). Having multiple configuration objects could lead to inconsistent states.
+2.  **Logging Service:** A system-wide logger that writes messages to a single file. If multiple logger objects existed, they might try to write to the same file simultaneously, causing file corruption or jumbled log messages.
+
+---
+
+**Q4: What is "lazy initialization" in the context of the Singleton pattern?**
+
+**Answer:**
+Lazy initialization is a strategy where the single instance of the Singleton class is not created until the `getInstance()` method is called for the first time. The instance is created "on-demand." This is achieved by checking if the static instance variable is `null` inside the `getInstance()` method. It is beneficial as it avoids creating the object if it is never used, saving memory and resources.
+
+---
+
+### **Section B: Code Analysis Questions (4-5 Marks Each)**
+
+**Q5: The following code attempts to create a Singleton. Identify the flaw in the implementation. How would you fix it?**
+
+```java
+public class FlawedSingleton {
+    public static FlawedSingleton instance = new FlawedSingleton();
+
+    // The constructor is not private!
+    public FlawedSingleton() {
+        System.out.println("New instance created.");
+    }
+}
+
+// In another file:
+public class Main {
+    public static void main(String[] args) {
+        FlawedSingleton s1 = FlawedSingleton.instance;
+        
+        // The flaw is demonstrated here:
+        FlawedSingleton s2 = new FlawedSingleton(); // This is possible!
+        
+        if (s1 == s2) {
+            System.out.println("Singleton is working.");
+        } else {
+            System.out.println("Singleton is broken: multiple instances exist.");
+        }
+    }
+}
+```
+
+**Answer:**
+
+**The Flaw:** The constructor `public FlawedSingleton()` is declared as `public`. This allows any other class to create new instances of `FlawedSingleton` using the `new` keyword, which violates the core principle of the Singleton pattern.
+
+**How to Fix It:** The constructor must be declared as **`private`**.
+
+**Corrected Code Snippet:**
+```java
+public class FixedSingleton {
+    public static FixedSingleton instance = new FixedSingleton();
+
+    // FIX: Make the constructor private.
+    private FixedSingleton() {
+        System.out.println("New instance created.");
+    }
+}
+```
+
+---
+
+**Q6: What will be the output of the following program? Explain your reasoning.**
+
+```java
+class President {
+    private static President thePresident;
+
+    private President() {
+        System.out.println("A new president has been elected!");
+    }
+
+    public static President getInstance() {
+        if (thePresident == null) {
+            thePresident = new President();
+        }
+        return thePresident;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("First meeting:");
+        President p1 = President.getInstance();
+
+        System.out.println("Second meeting:");
+        President p2 = President.getInstance();
+    }
+}
+```
+
+**Answer:**
+
+**Output:**
+```
+First meeting:
+A new president has been elected!
+Second meeting:
+```
+
+**Explanation:**
+1.  The `main` method starts, and "First meeting:" is printed.
+2.  `President.getInstance()` is called for the first time.
+3.  Inside `getInstance()`, the `if (thePresident == null)` check is performed. Since `thePresident` is `null` initially, the condition is true.
+4.  The line `thePresident = new President();` is executed. This calls the `private` constructor, which prints "A new president has been elected!". The static `thePresident` variable now holds a reference to this new object.
+5.  "Second meeting:" is printed.
+6.  `President.getInstance()` is called for the second time.
+7.  Inside `getInstance()`, the `if (thePresident == null)` check is performed again. This time, `thePresident` is **not null**, so the condition is false.
+8.  The code inside the `if` block is skipped, and the existing instance is returned. The constructor is **not called a second time**. Therefore, no more text is printed.
+
+---
+
+### **Section C: Programming and Problem-Solving (5-10 Marks Each)**
+
+**Q7: Implement a Singleton class named `GameManager`.**
+The `GameManager` class should manage the state of a game.
+1.  Implement the Singleton pattern correctly to ensure only one `GameManager` can exist.
+2.  Add a `private` field `gameState` of type `String`, initialized to `"Not Started"`.
+3.  Add two `public` methods:
+    *   `startGame()` which changes the `gameState` to `"Running"`.
+    *   `endGame()` which changes the `gameState` to `"Finished"`.
+4.  Add a `public` method `displayGameState()` which prints the current `gameState`.
+5.  In your `main` method, get the `GameManager` instance, start the game, display the state, end the game, and display the state again to prove it's managing a single, consistent state.
+
+**Solution Q7:**
+```java
+class GameManager {
+    private static GameManager instance;
+    private String gameState;
+
+    // Private constructor to prevent outside instantiation
+    private GameManager() {
+        this.gameState = "Not Started";
+    }
+
+    // Public static method to get the single instance
+    public static GameManager getInstance() {
+        if (instance == null) {
+            instance = new GameManager();
+        }
+        return instance;
+    }
+
+    // Public methods to manage the game state
+    public void startGame() {
+        this.gameState = "Running";
+        System.out.println("Game has started!");
+    }
+
+    public void endGame() {
+        this.gameState = "Finished";
+        System.out.println("Game has finished!");
+    }
+    
+    public void displayGameState() {
+        System.out.println("Current Game State: " + this.gameState);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("--- Accessing Game Manager ---");
+        
+        GameManager gm1 = GameManager.getInstance();
+        gm1.displayGameState(); // Should print "Not Started"
+
+        System.out.println("\n--- Starting the game ---");
+        gm1.startGame();
+        
+        // Let's get the instance again from another part of the code
+        GameManager gm2 = GameManager.getInstance();
+        gm2.displayGameState(); // Should print "Running", because gm1 and gm2 are the same object
+
+        System.out.println("\n--- Ending the game ---");
+        gm2.endGame();
+        gm1.displayGameState(); // Should print "Finished"
+    }
+}
+```
